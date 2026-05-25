@@ -1,0 +1,23 @@
+{
+  "name": "baseline_cnn_mitbih",
+  "source_dataset": "Kaggle shayanfazeli/heartbeat, mitbih_train.csv and mitbih_test.csv",
+  "keras_model": "models/baseline_cnn_mitbih.h5",
+  "vitis_ai_xmodel": "models/ecg_1dcnn_2d_dpu.xmodel",
+  "input_shape_keras": [1, 187, 1],
+  "app_preprocessing": [
+    "extract heartbeat window around detected R peak",
+    "resample to 187 samples",
+    "min-max normalize to [0, 1]"
+  ],
+  "classes": [
+    {"index": 0, "short": "N", "name": "Normal"},
+    {"index": 1, "short": "S", "name": "Supraventricular"},
+    {"index": 2, "short": "V", "name": "Ventricular"},
+    {"index": 3, "short": "F", "name": "Fusion"},
+    {"index": 4, "short": "Q", "name": "Unknown"}
+  ],
+  "runtime_modes": {
+    "wsl_default": "simulation fallback for GUI/MVC development",
+    "kv260": "Vitis AI Runtime / DPU xmodel inference"
+  }
+}
