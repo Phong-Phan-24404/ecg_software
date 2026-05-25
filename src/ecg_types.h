@@ -3,6 +3,9 @@
 #include <QString>
 #include <QVector>
 
+#include <array>
+#include <algorithm>
+
 enum class FilterPreset
 {
     None,
@@ -49,6 +52,90 @@ struct Metrics
     bool qtHigh = false;
     bool prHigh = false;
     bool peakWarning = false;
+};
+
+struct AiSessionStats
+{
+    // Basic counts
+    int totalBeats = 0;
+    std::array<int, 5> classCounts{};  // N, S, V, F, Q
+    int abnormalCount = 0;
+    int lowConfidenceCount = 0;
+
+    // Confidence statistics
+    double confidenceSum = 0.0;
+    double minConfidence = 1.0;
+    double maxConfidence = 0.0;
+
+    // History for detailed review
+    QVector<AiBeatResult> beatHistory;
+
+    // Reset for new session
+    void reset()
+    {
+        totalBeats = 0;
+        classCounts.fill(0);
+        abnormalCount = 0;
+        lowConfidenceCount = 0;
+        confidenceSum = 0.0;
+        minConfidence = 1.0;
+        maxConfidence = 0.0;
+        beatHistory.clear();
+    }
+
+    // Add a beat result to the session
+    void addBeatResult(const AiBeatResult &result)
+    {
+        if (!result.valid)
+        {
+            return;
+        }
+
+        ++totalBeats;
+
+        if (result.classIndex >= 0 && result.classIndex < static_cast<int>(classCounts.size()))
+        {
+            ++classCounts[static_cast<std::size_t>(result.classIndex)];
+        }
+
+        if (result.abnormal)
+        {
+            ++abnormalCount;
+        }
+
+        if (result.lowConfidence)
+        {
+            ++lowConfidenceCount;
+        }
+
+        confidenceSum += result.confidence;
+        minConfidence = std::min(minConfidence, static_cast<double>(result.confidence));
+        maxConfidence = std::max(maxConfidence, static_cast<double>(result.confidence));
+
+        beatHistory.append(result);
+    }
+
+    // Get average confidence
+    double getAverageConfidence() const
+    {
+        return totalBeats > 0 ? confidenceSum / totalBeats : 0.0;
+    }
+
+    // Get percentage for a class
+    double getClassPercentage(int classIndex) const
+    {
+        if (totalBeats <= 0 || classIndex < 0 || classIndex >= static_cast<int>(classCounts.size()))
+        {
+            return 0.0;
+        }
+        return (100.0 * classCounts[static_cast<std::size_t>(classIndex)]) / totalBeats;
+    }
+
+    // Get abnormal percentage
+    double getAbnormalPercentage() const
+    {
+        return totalBeats > 0 ? (100.0 * abnormalCount) / totalBeats : 0.0;
+    }
 };
 
 struct ProcessFrame

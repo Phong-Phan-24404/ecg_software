@@ -302,6 +302,10 @@ void FileController::start()
     nextKey_ = 0;
     view_->resetPlots();
 
+    // Initialize AI session tracking
+    aiSessionStats_.reset();
+    aiEnabledThisSession_ = view_->aiEnabled() && aiLoaded;
+
     timer_.setInterval(std::max(1, qRound((1000.0 * source_->chunkSize()) / sampleRate)));
     timer_.start();
 }
@@ -321,6 +325,7 @@ void FileController::playNextChunk()
     if (chunk.isEmpty())
     {
         timer_.stop();
+        showAiSummary();
         return;
     }
 
@@ -335,10 +340,33 @@ void FileController::playNextChunk()
     const ProcessFrame frame = processor_.processChunk(chunk, keys);
     view_->renderFrame(frame);
 
+    // Track AI results if enabled
+    if (aiEnabledThisSession_ && frame.ai.valid)
+    {
+        aiSessionStats_.addBeatResult(frame.ai);
+    }
+
     if (source_->atEnd())
     {
         timer_.stop();
+        showAiSummary();
     }
+}
+
+void FileController::stopReading()
+{
+    timer_.stop();
+    showAiSummary();
+}
+
+void FileController::showAiSummary()
+{
+    if (!aiEnabledThisSession_)
+    {
+        return;
+    }
+
+    view_->showAiSummary(aiSessionStats_);
 }
 
 StartController::StartController(QObject *parent)

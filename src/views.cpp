@@ -1,5 +1,6 @@
 #include "views.h"
 
+#include "ai_summary_dialog.h"
 #include "ui_mainwindow.h"
 #include "ui_open_file.h"
 #include "ui_options_first.h"
@@ -573,6 +574,13 @@ void FileWindow::showError(const QString &message)
     QMessageBox::critical(this, "ECG error", message);
 }
 
+void FileWindow::showAiSummary(const AiSessionStats &stats)
+{
+    auto *dialog = new AiSummaryDialog(stats, this);
+    dialog->exec();
+    dialog->deleteLater();
+}
+
 void FileWindow::configurePlots()
 {
     setupPlotTitle(ui_->customplot_raw, "Raw Data");
@@ -599,7 +607,7 @@ void FileWindow::configurePlots()
 void FileWindow::setupAiPanel()
 {
     aiGroup_ = new QGroupBox("AI ECG Classification (1D-CNN on MIT-BIH)", this);
-    aiGroup_->setGeometry(720, 570, 636, 250);
+    aiGroup_->setGeometry(720, 570, 636, 380);
     aiGroup_->setStyleSheet("QGroupBox { font-weight: bold; color: #0b3d91; } QLabel { font-weight: normal; color: black; }");
 
     auto *layout = new QGridLayout(aiGroup_);
@@ -695,7 +703,7 @@ void FileWindow::setupAiPanel()
     aiTable_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     aiTable_->setSelectionBehavior(QAbstractItemView::SelectRows);
     aiTable_->setAlternatingRowColors(true);
-    aiTable_->setMaximumHeight(98);
+    aiTable_->setMaximumHeight(200);
     layout->addWidget(aiTable_, 3, 0, 2, 5);
 
     resetAiPanel();

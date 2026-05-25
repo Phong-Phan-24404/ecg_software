@@ -35,6 +35,8 @@ add_executable(ECGWSL
     src/ai/beat_preprocessor.h
     src/ai/heartbeat_classifier.cpp
     src/ai/heartbeat_classifier.h
+    src/ai_summary_dialog.cpp
+    src/ai_summary_dialog.h
     ${CMAKE_CURRENT_SOURCE_DIR}/mainwindow.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/open_file.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/options_first.ui

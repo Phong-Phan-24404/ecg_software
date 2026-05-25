@@ -89,6 +89,7 @@ public:
     void setAiModelPath(const QString &path);
     void setAiStatus(const QString &status, const QString &runtime, bool loaded);
     void showError(const QString &message);
+    void showAiSummary(const AiSessionStats &stats);
 
 signals:
     void browseRequested();

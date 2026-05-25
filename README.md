@@ -122,6 +122,32 @@ The KV260 build enables:
 
 and links against VART/XIR runtime libraries.
 
+## Environment Setup on Kria KV260 (Recommended)
+
+For a fresh Kria KV260 after pulling the repository, use the automated environment setup script to install all required dependencies:
+
+```bash
+chmod +x scripts/setup_kv260_env.sh
+./scripts/setup_kv260_env.sh
+```
+
+This script will:
+
+- Update system packages
+- Install build essentials (cmake, gcc/g++)
+- Install Qt5 development libraries
+- Check for Vitis AI Runtime (libvart-runner, libxir)
+- Print clear status for each step
+- Exit with error if critical components are missing
+
+After setup, build the project:
+
+```bash
+./scripts/build_kv260.sh
+```
+
+The setup script is safe to run multiple times and detects the Kria KV260 environment automatically.
+
 ## Manual CMake commands
 
 WSL/dev mode:

@@ -51,8 +51,11 @@ private slots:
     void browseAiModel();
     void start();
     void playNextChunk();
+    void stopReading();
 
 private:
+    void showAiSummary();
+
     FileWindow *view_;
     std::unique_ptr<CsvSignalSource> source_;
     EcgProcessor processor_;
@@ -60,6 +63,10 @@ private:
     std::shared_ptr<IHeartbeatClassifier> aiClassifier_;
     QString aiModelPath_;
     int nextKey_ = 0;
+    
+    // AI session tracking
+    AiSessionStats aiSessionStats_;
+    bool aiEnabledThisSession_ = false;
 };
 
 class StartController final : public QObject
